@@ -65,7 +65,7 @@ public sealed class RoleController(
             select new { member.UserId, role.Name }).ToListAsync();
         var rolesByUser = memberships.ToLookup(item => item.UserId, item => item.Name!);
         return View(users.Select(user => new UserRolesViewModel(
-            user.Id, user.Email ?? user.UserName ?? "", rolesByUser[user.Id].OrderBy(name => name).ToList())));
+            user.Id, user.Email ?? user.UserName ?? "", rolesByUser[user.Id].OrderBy(name => name).ToList())).ToList());
     }
 
     [HttpGet]
