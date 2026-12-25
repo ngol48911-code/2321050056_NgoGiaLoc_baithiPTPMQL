@@ -1,0 +1,48 @@
+@model _2321050056_NgoGiaLoc_baithiPTPMQL.Services.ExcelPreviewResult
+@{
+    ViewData["Title"] = "Nhập dữ liệu Excel";
+}
+<section class="page-heading mb-4">
+    <p class="eyebrow">Quản trị dữ liệu</p>
+    <h1>Nhập dữ liệu từ Excel</h1>
+    <p class="text-secondary">Tệp .xlsx tối đa 5 MB, tối đa 5.000 dòng dữ liệu mỗi sheet. Bản xem trước có hiệu lực 15 phút.</p>
+</section>
+@if (TempData["ImportSuccess"] is string success) { <div class="alert alert-success">@success</div> }
+@if (ViewBag.UploadError is string uploadError) { <div class="alert alert-danger">@uploadError</div> }
+<p><a class="btn btn-outline-primary" asp-action="Template">Tải tệp mẫu .xlsx</a></p>
+<form asp-action="Preview" method="post" enctype="multipart/form-data" class="card card-body mb-4">
+    <div class="mb-3">
+        <label for="file" class="form-label">Tệp Excel</label>
+        <input id="file" name="file" type="file" accept=".xlsx" class="form-control" required />
+    </div>
+    <div class="mb-3">
+        <label for="mode" class="form-label">Chế độ nhập</label>
+        <select id="mode" name="mode" class="form-select">
+            <option value="Append" selected="@(ViewBag.Mode as string != "Overwrite")">Ghi bổ sung (bỏ qua mã trùng)</option>
+            <option value="Overwrite" selected="@(ViewBag.Mode as string == "Overwrite")">Ghi đè theo mã</option>
+        </select>
+    </div>
+    <div><button class="btn btn-primary" type="submit">Xem trước</button></div>
+</form>
+@if (Model is not null)
+{
+    <section class="card card-body">
+        <h2 class="h4">Kết quả kiểm tra</h2>
+        @if (Model.IsValid)
+        {
+            <p>Đã kiểm tra @Model.RowCount dòng. @if (Model.DuplicateCount > 0) { <span>@Model.DuplicateCount mã trùng sẽ được bỏ qua.</span> }</p>
+            <p class="text-secondary">Bản xem trước hết hạn sau @Model.ExpiresInMinutes phút.</p>
+            <form asp-action="Confirm" method="post">
+                <input type="hidden" name="token" value="@Model.Token" />
+                <button class="btn btn-success" type="submit">Xác nhận nhập</button>
+            </form>
+        }
+        else
+        {
+            <div class="alert alert-danger mb-0">
+                <p>Không thể xác nhận vì có lỗi dữ liệu:</p>
+                <ul class="mb-0">@foreach (var error in Model.Errors) { <li>@error</li> }</ul>
+            </div>
+        }
+    </section>
+}

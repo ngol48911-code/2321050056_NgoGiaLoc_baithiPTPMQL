@@ -8,8 +8,8 @@
         ("ExamResult", "Index", null, "Kết quả thi"),
         ("ExamSession", "Index", null, "Đợt thi"),
         ("Faculty", "Index", null, "Khoa"),
-        ("Home", "Module", "phan-quyen", "Phân quyền"),
-        ("Home", "Module", "nhap-excel", "Nhập Excel")
+        ("Role", "Index", null, "Phân quyền"),
+        ("ExcelImport", "Index", null, "Nhập Excel")
     };
 }
 <!DOCTYPE html>
@@ -48,7 +48,14 @@
                                    asp-controller="@module.Controller" asp-action="@module.Action" asp-route-id="@module.Id">@module.Label</a>
                             </li>
                         }
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Role" asp-action="Users">Tài khoản</a>
+                            </li>
+                        }
                     </ul>
+                    <partial name="_LoginPartial" />
                 </div>
             </div>
         </nav>

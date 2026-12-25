@@ -1,0 +1,51 @@
+@model IReadOnlyList<Microsoft.AspNetCore.Identity.IdentityRole>
+@{
+    ViewData["Title"] = "Quản lý vai trò";
+}
+<section class="page-heading mb-4">
+    <p class="eyebrow">Quản trị hệ thống</p>
+    <h1>Quản lý vai trò</h1>
+    <p class="text-secondary">Tạo vai trò và cấu hình quyền truy cập theo chức năng.</p>
+</section>
+@if (TempData["Success"] is string success) { <div class="alert alert-success">@success</div> }
+@if (TempData["Error"] is string error) { <div class="alert alert-danger">@error</div> }
+<div class="d-flex gap-2 mb-3">
+    <a class="btn btn-outline-primary" asp-action="Users">Danh sách tài khoản</a>
+</div>
+<form asp-action="Create" method="post" class="row g-2 mb-4">
+    <div class="col-sm-8"><label for="roleName" class="form-label">Tên vai trò mới</label><input id="roleName" name="roleName" class="form-control" maxlength="60" required /></div>
+    <div class="col-sm-4 align-self-end"><button class="btn btn-primary" type="submit">Tạo vai trò</button></div>
+</form>
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead><tr><th>Vai trò</th><th class="text-end">Thao tác</th></tr></thead>
+        <tbody>
+        @foreach (var role in Model)
+        {
+            <tr>
+                <td>
+                    @if (role.Name == "Admin") { <strong>@role.Name</strong> }
+                    else
+                    {
+                        <form asp-action="Edit" method="post" class="d-flex gap-2">
+                            <input type="hidden" name="id" value="@role.Id" />
+                            <input name="roleName" class="form-control" maxlength="60" value="@role.Name" required aria-label="Tên vai trò" />
+                            <button class="btn btn-outline-primary" type="submit">Lưu</button>
+                        </form>
+                    }
+                </td>
+                <td class="text-end text-nowrap">
+                    @if (role.Name != "Admin")
+                    {
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="ManagePermissions" asp-route-roleId="@role.Id">Quyền</a>
+                        <form asp-action="Delete" method="post" class="d-inline" onsubmit="return confirm('Xóa vai trò này?');">
+                            <input type="hidden" name="id" value="@role.Id" />
+                            <button class="btn btn-sm btn-outline-danger" type="submit">Xóa</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

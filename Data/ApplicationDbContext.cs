@@ -1,9 +1,10 @@
 using _2321050056_NgoGiaLoc_baithiPTPMQL.Models;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace _2321050056_NgoGiaLoc_baithiPTPMQL.Data;
 
-public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : DbContext(options)
+public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : IdentityDbContext(options)
 {
     public DbSet<Faculty> Faculties => Set<Faculty>();
     public DbSet<ExamSession> ExamSessions => Set<ExamSession>();
@@ -12,6 +13,7 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        base.OnModelCreating(modelBuilder);
         modelBuilder.Entity<Faculty>().HasData(
             new Faculty { FacultyId = "CNTT", FacultyName = "Công nghệ thông tin" },
             new Faculty { FacultyId = "KTQTKD", FacultyName = "Kinh tế và Quản trị kinh doanh" },

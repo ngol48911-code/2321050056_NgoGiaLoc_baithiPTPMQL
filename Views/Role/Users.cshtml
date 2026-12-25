@@ -1,0 +1,26 @@
+@model IReadOnlyList<_2321050056_NgoGiaLoc_baithiPTPMQL.Controllers.UserRolesViewModel>
+@{
+    ViewData["Title"] = "Tài khoản";
+}
+<section class="page-heading mb-4">
+    <p class="eyebrow">Quản trị hệ thống</p>
+    <h1>Tài khoản và vai trò</h1>
+</section>
+@if (TempData["Success"] is string success) { <div class="alert alert-success">@success</div> }
+@if (TempData["Error"] is string error) { <div class="alert alert-danger">@error</div> }
+<p><a class="btn btn-outline-secondary" asp-action="Index">Quản lý vai trò</a></p>
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead><tr><th>Email</th><th>Vai trò</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var user in Model)
+        {
+            <tr>
+                <td>@user.Email</td>
+                <td>@(user.Roles.Count == 0 ? "Chưa gán" : string.Join(", ", user.Roles))</td>
+                <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-action="AssignRoles" asp-route-userId="@user.UserId">Gán vai trò</a></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

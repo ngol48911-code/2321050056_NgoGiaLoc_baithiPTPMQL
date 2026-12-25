@@ -1,0 +1,24 @@
+@model IReadOnlyList<_2321050056_NgoGiaLoc_baithiPTPMQL.Controllers.PermissionCheckboxViewModel>
+@{
+    ViewData["Title"] = "Phân quyền động";
+}
+<section class="page-heading mb-4">
+    <p class="eyebrow">Quản trị hệ thống</p>
+    <h1>Quyền của vai trò @ViewBag.RoleName</h1>
+    <p class="text-secondary">Quyền được phát hiện từ các action MVC hiện có.</p>
+</section>
+@if (TempData["Error"] is string error) { <div class="alert alert-danger">@error</div> }
+<form asp-action="ManagePermissions" method="post">
+    <input type="hidden" name="roleId" value="@ViewBag.RoleId" />
+    <div class="list-group mb-3">
+        @foreach (var permission in Model)
+        {
+            <label class="list-group-item d-flex gap-2 align-items-center">
+                <input class="form-check-input" type="checkbox" name="selectedPermissions" value="@permission.Permission" checked="@permission.IsSelected" />
+                <span>@permission.Label <small class="text-secondary">(@permission.Permission)</small></span>
+            </label>
+        }
+    </div>
+    <button class="btn btn-primary" type="submit">Lưu quyền</button>
+    <a class="btn btn-outline-secondary" asp-action="Index">Quay lại</a>
+</form>
