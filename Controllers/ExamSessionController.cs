@@ -14,11 +14,16 @@ public sealed class ExamSessionController(ApplicationDbContext db) : CrudControl
         [new("sessionId", "Mã đợt thi"), new("sessionName", "Tên đợt thi"), new("examDate", "Ngày thi", "date"), new("passScore", "Điểm đạt", "score")]));
 
     [HttpGet]
-    public async Task<IActionResult> List(CancellationToken cancellationToken)
+    public Task<JsonResult> List(CancellationToken cancellationToken, string? keyword, int page = 1, int pageSize = 10)
     {
-        var sessions = await db.ExamSessions.AsNoTracking()
-            .OrderByDescending(item => item.ExamDate).ThenBy(item => item.SessionId).ToListAsync(cancellationToken);
-        return Success("Đã tải danh sách đợt thi.", sessions.Select(ToRow));
+        var term = PrepareSearch(db, keyword);
+        var query = term.Length == 0 ? db.ExamSessions : db.ExamSessions.FromSql($"""
+            SELECT * FROM ExamSessions
+            WHERE humg_matches(SessionId, {term}) OR humg_matches(SessionName, {term})
+            """);
+        return PaginatedListAsync("Đã tải danh sách đợt thi.",
+            query.AsNoTracking().OrderByDescending(item => item.ExamDate).ThenBy(item => item.SessionId),
+            page, pageSize, cancellationToken, ToRow);
     }
 
     [HttpGet]

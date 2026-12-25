@@ -15,8 +15,16 @@ public sealed class FacultyController(ApplicationDbContext db) : CrudController
         DeleteNote: "Những kết quả thi thuộc khoa này sẽ được bỏ liên kết với khoa."));
 
     [HttpGet]
-    public async Task<IActionResult> List(CancellationToken cancellationToken) =>
-        Success("Đã tải danh sách khoa.", await db.Faculties.AsNoTracking().OrderBy(item => item.FacultyId).ToListAsync(cancellationToken));
+    public Task<JsonResult> List(CancellationToken cancellationToken, string? keyword, int page = 1, int pageSize = 10)
+    {
+        var term = PrepareSearch(db, keyword);
+        var query = term.Length == 0 ? db.Faculties : db.Faculties.FromSql($"""
+            SELECT * FROM Faculties
+            WHERE humg_matches(FacultyId, {term}) OR humg_matches(FacultyName, {term})
+            """);
+        return PaginatedListAsync("Đã tải danh sách khoa.", query.AsNoTracking().OrderBy(item => item.FacultyId),
+            page, pageSize, cancellationToken);
+    }
 
     [HttpGet]
     public async Task<IActionResult> Details([FromQuery] string? id, CancellationToken cancellationToken)

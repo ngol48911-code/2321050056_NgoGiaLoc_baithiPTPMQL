@@ -13,6 +13,37 @@
         <button class="btn btn-primary" type="button" data-crud-action="create">Thêm @Model.ItemName</button>
     </header>
 
+    <form class="row g-3 mb-4" data-list-filters role="search" aria-label="Tìm kiếm và lọc">
+        <div class="@(Model.HasLookups ? "col-12 col-lg-3" : "col-12 col-md-6")">
+            <label class="form-label" for="list-keyword">Tìm kiếm</label>
+            <input class="form-control" id="list-keyword" name="keyword" type="search" autocomplete="off"
+                   placeholder="@(Model.HasLookups ? "Nhập mã, họ tên hoặc tên khoa" : "Nhập mã hoặc tên")" />
+        </div>
+        @if (Model.HasLookups)
+        {
+            <div class="col-sm-4 col-lg-3">
+                <label class="form-label" for="list-faculty">Khoa</label>
+                <select class="form-select" id="list-faculty" name="facultyId" data-list-lookup>
+                    <option value="">Tất cả khoa</option>
+                </select>
+            </div>
+            <div class="col-sm-4 col-lg-3">
+                <label class="form-label" for="list-session">Đợt thi</label>
+                <select class="form-select" id="list-session" name="sessionId" data-list-lookup>
+                    <option value="">Tất cả đợt thi</option>
+                </select>
+            </div>
+            <div class="col-sm-4 col-lg-3">
+                <label class="form-label" for="list-status">Trạng thái</label>
+                <select class="form-select" id="list-status" name="isPassed">
+                    <option value="">Tất cả trạng thái</option>
+                    <option value="true">Đạt</option>
+                    <option value="false">Chưa đạt</option>
+                </select>
+            </div>
+        }
+    </form>
+
     <div class="card results-card">
         <div class="table-responsive" tabindex="0" role="region" aria-label="Danh sách @Model.ItemName">
             <table class="table table-hover align-middle mb-0">
@@ -30,6 +61,13 @@
                 </tbody>
             </table>
         </div>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3">
+        <p class="text-body-secondary mb-0" aria-live="polite" data-list-count></p>
+        <nav aria-label="Phân trang danh sách @Model.ItemName" data-list-pagination hidden>
+            <ul class="pagination pagination-sm mb-0"></ul>
+        </nav>
     </div>
 
     <div class="modal fade" id="crud-editor" tabindex="-1" aria-labelledby="crud-editor-title" aria-hidden="true">
@@ -102,5 +140,121 @@
 </section>
 
 @section Scripts {
-    <script src="~/js/crud.js" asp-append-version="true" defer></script>
+    <script src="~/js/crud.js" asp-append-version="true"></script>
+    <script>
+        (() => {
+            const filters = page.querySelector("[data-list-filters]");
+            const keyword = filters.elements.namedItem("keyword");
+            const count = page.querySelector("[data-list-count]");
+            const navigation = page.querySelector("[data-list-pagination]");
+            const pageLinks = navigation.querySelector("ul");
+            const countFormat = new Intl.NumberFormat("vi-VN");
+            const crudRequest = request;
+            let currentPage = 1;
+            let searchTimer;
+
+            function pageLink(label, number, disabled = false, active = false) {
+                const item = document.createElement("li");
+                item.className = "page-item";
+                item.classList.toggle("disabled", disabled);
+                item.classList.toggle("active", active);
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "page-link";
+                button.textContent = label;
+                button.dataset.pageNumber = number;
+                button.disabled = disabled || active;
+                if (active) {
+                    button.setAttribute("aria-current", "page");
+                }
+                item.append(button);
+                return item;
+            }
+
+            function updatePagination(pagination) {
+                const { page: selectedPage, totalCount, totalPages } = pagination;
+                currentPage = selectedPage;
+                count.textContent = `Tổng số bản ghi: ${countFormat.format(totalCount)}`;
+                navigation.hidden = totalPages < 2;
+                const links = [pageLink("Trước", selectedPage - 1, selectedPage === 1)];
+                for (let number = Math.max(1, selectedPage - 2); number <= Math.min(totalPages, selectedPage + 2); number++) {
+                    links.push(pageLink(number, number, false, number === selectedPage));
+                }
+                links.push(pageLink("Sau", selectedPage + 1, selectedPage >= totalPages));
+                pageLinks.replaceChildren(...links);
+            }
+
+            // Extend the shared CRUD list request so saves, deletes and retries retain the active filters.
+            request = async (path, options) => {
+                if (path !== page.dataset.listUrl) {
+                    return crudRequest(path, options);
+                }
+
+                const requestNumber = listRequest;
+                const url = new URL(path, location.href);
+                for (const [name, value] of new FormData(filters)) {
+                    if (value.trim()) {
+                        url.searchParams.set(name, value.trim());
+                    }
+                }
+                url.searchParams.set("page", currentPage);
+
+                try {
+                    const result = await crudRequest(url, options);
+                    if (requestNumber === listRequest) {
+                        updatePagination(result.pagination);
+                    }
+                    return result;
+                } catch (error) {
+                    if (requestNumber === listRequest) {
+                        navigation.hidden = true;
+                        count.textContent = "";
+                    }
+                    throw error;
+                }
+            };
+
+            function applyFilters() {
+                clearTimeout(searchTimer);
+                currentPage = 1;
+                navigation.hidden = true;
+                loadRows();
+            }
+
+            filters.addEventListener("submit", event => {
+                event.preventDefault();
+                applyFilters();
+            });
+            keyword.addEventListener("input", event => {
+                if (event.isComposing) {
+                    return;
+                }
+                clearTimeout(searchTimer);
+                currentPage = 1;
+                navigation.hidden = true;
+                listRequest++;
+                searchTimer = setTimeout(applyFilters, 250);
+            });
+            filters.querySelectorAll("select").forEach(select => select.addEventListener("change", applyFilters));
+            navigation.addEventListener("click", event => {
+                const button = event.target.closest("button[data-page-number]");
+                if (button && !button.disabled) {
+                    currentPage = Number(button.dataset.pageNumber);
+                    loadRows();
+                }
+            });
+
+            if (page.dataset.optionsUrl) {
+                crudRequest(page.dataset.optionsUrl).then(result => {
+                    for (const select of filters.querySelectorAll("[data-list-lookup]")) {
+                        for (const option of result.data[select.name]) {
+                            select.add(new Option(option.label, option.value));
+                        }
+                    }
+                }).catch(error => notify(error.message, false));
+            }
+
+            loadRows();
+        })();
+    </script>
 }

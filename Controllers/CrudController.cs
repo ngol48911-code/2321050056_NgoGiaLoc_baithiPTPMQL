@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text;
 using System.Text.Json;
 using _2321050056_NgoGiaLoc_baithiPTPMQL.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -23,6 +25,52 @@ public abstract class CrudController : Controller
 
     protected static JsonResult InvalidFields(Dictionary<string, string[]> errors)
         => Failure(StatusCodes.Status400BadRequest, "Vui lòng kiểm tra dữ liệu đã nhập.", errors);
+
+    protected static string PrepareSearch(DbContext db, string? keyword)
+    {
+        var term = FoldSearchText(keyword?.Trim());
+        if (term.Length > 0)
+        {
+            var connection = (SqliteConnection)db.Database.GetDbConnection();
+            connection.CreateFunction<string?, string, bool>(
+                "humg_matches", (value, search) => FoldSearchText(value).Contains(search, StringComparison.Ordinal),
+                isDeterministic: true);
+        }
+        return term;
+    }
+
+    private static string FoldSearchText(string? value)
+    {
+        var normalized = (value ?? string.Empty).Normalize(NormalizationForm.FormD);
+        var folded = new StringBuilder(normalized.Length);
+        foreach (var character in normalized)
+        {
+            if (CharUnicodeInfo.GetUnicodeCategory(character) != UnicodeCategory.NonSpacingMark)
+            {
+                folded.Append(character is 'đ' or 'Đ' ? 'd' : char.ToLowerInvariant(character));
+            }
+        }
+        return folded.ToString();
+    }
+
+    protected static async Task<JsonResult> PaginatedListAsync<T>(
+        string message, IQueryable<T> query, int page, int pageSize, CancellationToken cancellationToken,
+        Func<T, object>? format = null)
+    {
+        pageSize = Math.Clamp(pageSize, 1, 100);
+        var totalCount = await query.CountAsync(cancellationToken);
+        var totalPages = (int)Math.Ceiling((double)totalCount / pageSize);
+        page = Math.Clamp(page, 1, Math.Max(1, totalPages));
+        var items = await query.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(cancellationToken);
+
+        return new JsonResult(new
+        {
+            success = true,
+            message,
+            data = format is null ? (object)items : items.Select(format),
+            pagination = new { page, pageSize, totalCount, totalPages }
+        });
+    }
 
     [AttributeUsage(AttributeTargets.Class)]
     private sealed class CrudResponseAttribute : ActionFilterAttribute, IAlwaysRunResultFilter

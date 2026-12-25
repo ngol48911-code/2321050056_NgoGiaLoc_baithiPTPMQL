@@ -29,8 +29,36 @@ public sealed class ExamResultController(ApplicationDbContext db, ExamResultServ
         HasLookups: true));
 
     [HttpGet]
-    public async Task<IActionResult> List(CancellationToken cancellationToken) =>
-        Success("Đã tải danh sách kết quả thi.", await Project(db.ExamResults.OrderBy(item => item.Id)).ToListAsync(cancellationToken));
+    public Task<JsonResult> List(
+        CancellationToken cancellationToken, string? keyword, string? facultyId, string? sessionId, bool? isPassed,
+        int page = 1, int pageSize = 10)
+    {
+        var term = PrepareSearch(db, keyword);
+        var query = term.Length == 0 ? db.ExamResults : db.ExamResults.FromSql($"""
+            SELECT r.* FROM ExamResults AS r
+            WHERE humg_matches(r.Id, {term}) OR humg_matches(r.StudentCode, {term}) OR humg_matches(r.FullName, {term})
+                OR humg_matches(r.FacultyId, {term})
+                OR EXISTS (
+                    SELECT 1 FROM Faculties AS f
+                    WHERE f.FacultyId = r.FacultyId AND humg_matches(f.FacultyName, {term})
+                )
+            """);
+        if (!string.IsNullOrWhiteSpace(facultyId))
+        {
+            query = query.Where(item => item.FacultyId == facultyId);
+        }
+        if (!string.IsNullOrWhiteSpace(sessionId))
+        {
+            query = query.Where(item => item.SessionId == sessionId);
+        }
+        if (isPassed is { } passed)
+        {
+            query = query.Where(item => item.IsPassed == passed);
+        }
+
+        return PaginatedListAsync("Đã tải danh sách kết quả thi.", Project(query.OrderBy(item => item.Id)),
+            page, pageSize, cancellationToken);
+    }
 
     [HttpGet]
     public async Task<IActionResult> Details([FromQuery] string? id, CancellationToken cancellationToken)
