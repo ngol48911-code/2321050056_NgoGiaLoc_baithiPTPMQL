@@ -24,11 +24,20 @@
 <body class="d-flex flex-column min-vh-100">
     <a class="visually-hidden-focusable skip-link" href="#main-content">Đến nội dung chính</a>
     <header class="site-header">
-        <nav class="navbar navbar-expand-lg navbar-dark py-3" aria-label="Điều hướng chính">
+        <div class="institution-bar py-2">
+            <div class="container d-flex justify-content-between gap-3">
+                <span>Trường Đại học Mỏ – Địa chất</span>
+                <span class="d-none d-sm-inline">Cổng quản lý chuẩn đầu ra tin học</span>
+            </div>
+        </div>
+        <nav class="navbar navbar-expand-lg navbar-dark py-2" aria-label="Điều hướng chính">
             <div class="container">
                 <a class="navbar-brand d-flex align-items-center gap-3" asp-controller="Home" asp-action="Index">
                     <span class="brand-mark">HUMG</span>
-                    <span class="brand-name">Chuẩn đầu ra tin học</span>
+                    <span class="brand-copy">
+                        <span class="brand-name">Quản lý kết quả thi</span>
+                        <span class="brand-subtitle">Chuẩn đầu ra tin học · HUMG</span>
+                    </span>
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-navigation"
                         aria-controls="main-navigation" aria-expanded="false" aria-label="Mở hoặc đóng menu">
@@ -66,8 +75,8 @@
     </main>
 
     <footer class="site-footer border-top py-3">
-        <div class="container d-flex flex-wrap justify-content-between gap-2 small">
-            <span>Trường Đại học Mỏ – Địa chất</span>
+        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2 small">
+            <span class="fw-semibold">HUMG <span class="fw-normal">· Trường Đại học Mỏ – Địa chất</span></span>
             <span>Hệ thống quản lý kết quả thi chuẩn đầu ra tin học</span>
         </div>
     </footer>

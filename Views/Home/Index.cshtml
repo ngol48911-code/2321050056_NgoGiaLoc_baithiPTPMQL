@@ -11,10 +11,16 @@
     };
 }
 
-<header class="dashboard-heading mb-4">
-    <p class="dashboard-period mb-2">@ViewBag.Semester</p>
-    <h1 class="mb-2">@ViewData["Title"]</h1>
-    <p class="text-body-secondary mb-0">Kết quả thi chuẩn đầu ra tin học của Trường Đại học Mỏ – Địa chất.</p>
+<header class="dashboard-hero mb-4">
+    <div class="dashboard-hero-content">
+        <p class="dashboard-period mb-2">@ViewBag.Semester</p>
+        <h1 class="mb-3">@ViewData["Title"]</h1>
+        <p class="hero-description mb-0">Theo dõi kỳ thi, quản lý kết quả và đánh giá mức độ đạt chuẩn đầu ra tin học của sinh viên Trường Đại học Mỏ – Địa chất.</p>
+        <div class="hero-actions">
+            <a class="btn btn-hero-light" asp-controller="ExamResult" asp-action="Index">Quản lý kết quả thi</a>
+            <a class="btn btn-hero-outline" asp-controller="ExamSession" asp-action="Index">Xem các đợt thi</a>
+        </div>
+    </div>
 </header>
 
 @if (TempData["Notification"] is string notification)
@@ -28,8 +34,8 @@
 <section class="mb-4" aria-labelledby="metrics-heading">
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
         <div>
-            <h2 id="metrics-heading" class="h5 mb-1">Thống kê kỳ thi</h2>
-            <p class="small text-body-secondary mb-0">Dữ liệu mẫu</p>
+            <h2 id="metrics-heading" class="h5 section-heading mb-1">Tổng quan kỳ thi</h2>
+            <p class="section-kicker mb-0">Các chỉ số kết quả chuẩn đầu ra tin học</p>
         </div>
         <form asp-controller="Home" asp-action="DemoNotification" method="post">
             <button class="btn btn-outline-primary btn-sm" type="submit">Thử thông báo</button>
@@ -39,7 +45,7 @@
     <dl class="metrics-grid d-grid gap-3 mb-0">
         @foreach (var metric in metrics)
         {
-            <div class="card metric-card p-3">
+            <div class="card metric-card">
                 <dt class="metric-label">@metric.Label</dt>
                 <dd class="metric-value mb-0">@metric.Value.ToString("N0", vietnamese)</dd>
             </div>
@@ -48,8 +54,12 @@
 </section>
 
 <section class="card results-card" aria-labelledby="results-heading">
-    <div class="card-body border-bottom">
-        <h2 id="results-heading" class="h5 mb-0">Kết quả gần đây</h2>
+    <div class="card-body border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div>
+            <h2 id="results-heading" class="h5 section-heading mb-1">Kết quả thi gần đây</h2>
+            <p class="section-kicker mb-0">Tổng hợp điểm và trạng thái đạt chuẩn</p>
+        </div>
+        <a class="btn btn-sm btn-outline-primary" asp-controller="ExamResult" asp-action="Index">Tất cả kết quả</a>
     </div>
     <div class="table-responsive" tabindex="0" role="region" aria-labelledby="results-heading">
         <table class="table table-hover align-middle mb-0">
