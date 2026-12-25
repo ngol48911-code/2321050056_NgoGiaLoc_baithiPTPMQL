@@ -1,8 +1,85 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model DashboardViewModel
+@using System.Globalization
+@{
+    var vietnamese = CultureInfo.GetCultureInfo("vi-VN");
+    var metrics = new (string Label, int Value)[]
+    {
+        ("Thí sinh dự thi", Model.CandidateCount),
+        ("Thí sinh đạt chuẩn", Model.PassedCount),
+        ("Đợt thi", Model.ExamSessionCount),
+        ("Khoa tham gia", Model.FacultyCount)
+    };
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<header class="dashboard-heading mb-4">
+    <p class="dashboard-period mb-2">@ViewBag.Semester</p>
+    <h1 class="mb-2">@ViewData["Title"]</h1>
+    <p class="text-body-secondary mb-0">Kết quả thi chuẩn đầu ra tin học của Trường Đại học Mỏ – Địa chất.</p>
+</header>
+
+@if (TempData["Notification"] is string notification)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="status">
+        @notification
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng thông báo"></button>
+    </div>
+}
+
+<section class="mb-4" aria-labelledby="metrics-heading">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <div>
+            <h2 id="metrics-heading" class="h5 mb-1">Thống kê kỳ thi</h2>
+            <p class="small text-body-secondary mb-0">Dữ liệu mẫu</p>
+        </div>
+        <form asp-controller="Home" asp-action="DemoNotification" method="post">
+            <button class="btn btn-outline-primary btn-sm" type="submit">Thử thông báo</button>
+        </form>
+    </div>
+
+    <dl class="metrics-grid d-grid gap-3 mb-0">
+        @foreach (var metric in metrics)
+        {
+            <div class="card metric-card p-3">
+                <dt class="metric-label">@metric.Label</dt>
+                <dd class="metric-value mb-0">@metric.Value.ToString("N0", vietnamese)</dd>
+            </div>
+        }
+    </dl>
+</section>
+
+<section class="card results-card" aria-labelledby="results-heading">
+    <div class="card-body border-bottom">
+        <h2 id="results-heading" class="h5 mb-0">Kết quả gần đây</h2>
+    </div>
+    <div class="table-responsive" tabindex="0" role="region" aria-labelledby="results-heading">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Mã sinh viên</th>
+                    <th scope="col">Họ và tên</th>
+                    <th scope="col">Khoa</th>
+                    <th scope="col">Đợt thi</th>
+                    <th scope="col" class="text-end">Điểm</th>
+                    <th scope="col">Kết quả</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var result in Model.RecentResults)
+                {
+                    <tr>
+                        <th scope="row" class="fw-normal">@result.StudentId</th>
+                        <td class="fw-semibold">@result.StudentName</td>
+                        <td>@result.Faculty</td>
+                        <td>@result.ExamSession</td>
+                        <td class="text-end">@result.Score.ToString("N1", vietnamese)</td>
+                        <td>
+                            <span class="badge rounded-pill @(result.Passed ? "text-bg-success" : "text-bg-danger")">
+                                @(result.Passed ? "Đạt" : "Chưa đạt")
+                            </span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

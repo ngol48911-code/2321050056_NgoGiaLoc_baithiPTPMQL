@@ -1,0 +1,106 @@
+@model _2321050056_NgoGiaLoc_baithiPTPMQL.Models.Crud.CrudPage
+@{
+    ViewData["Title"] = Model.Title;
+    var tableColumns = Model.Columns.Where(column => column.ShowInTable).ToArray();
+}
+
+<section data-crud-page data-key="@Model.KeyField" data-item-name="@Model.ItemName"
+         data-list-url="@Url.Action("List")" data-details-url="@Url.Action("Details")"
+         data-create-url="@Url.Action("Create")" data-edit-url="@Url.Action("Edit")"
+         data-delete-url="@Url.Action("Delete")" data-options-url="@(Model.HasLookups ? Url.Action("Options") : null)">
+    <header class="dashboard-heading d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <h1 class="mb-0">@Model.Title</h1>
+        <button class="btn btn-primary" type="button" data-crud-action="create">Thêm @Model.ItemName</button>
+    </header>
+
+    <div class="card results-card">
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Danh sách @Model.ItemName">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        @foreach (var column in tableColumns)
+                        {
+                            <th scope="col" data-field="@column.Field" data-format="@column.Format">@column.Label</th>
+                        }
+                        <th scope="col">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody data-crud-rows>
+                    <tr><td colspan="@(tableColumns.Length + 1)" class="text-body-secondary">Đang tải danh sách…</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="modal fade" id="crud-editor" tabindex="-1" aria-labelledby="crud-editor-title" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <form class="modal-content" method="post" asp-antiforgery="true" novalidate>
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="crud-editor-title"></h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-danger" role="alert" data-crud-errors hidden></div>
+                    <div class="row g-3">
+                        @await Html.PartialAsync(Model.EditorPartial)
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Lưu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal fade" id="crud-details" tabindex="-1" aria-labelledby="crud-details-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="crud-details-title">Chi tiết @Model.ItemName</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <dl class="row mb-0">
+                        @foreach (var column in Model.Columns)
+                        {
+                            <dt class="col-sm-5">@column.Label</dt>
+                            <dd class="col-sm-7 text-break" data-field="@column.Field" data-format="@column.Format"></dd>
+                        }
+                    </dl>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="crud-delete" tabindex="-1" aria-labelledby="crud-delete-title" aria-describedby="crud-delete-description" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="crud-delete-title">Xóa @Model.ItemName</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body" id="crud-delete-description">
+                    <p class="mb-0">Bạn có chắc muốn xóa bản ghi <strong class="text-break" data-crud-delete-key></strong>?</p>
+                    @if (Model.DeleteNote is not null)
+                    {
+                        <p class="text-body-secondary mt-2 mb-0">@Model.DeleteNote</p>
+                    }
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-danger" data-crud-confirm-delete>Xác nhận xóa</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" aria-live="polite" aria-atomic="true" data-crud-notifications></div>
+</section>
+
+@section Scripts {
+    <script src="~/js/crud.js" asp-append-version="true" defer></script>
+}

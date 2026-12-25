@@ -6,6 +6,10 @@
 # dotenv files
 .env
 
+# Local SQLite database
+/App.db
+/App.db-*
+
 # User-specific files
 *.rsuser
 *.suo

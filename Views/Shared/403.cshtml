@@ -1,0 +1,12 @@
+@{
+    ViewData["Title"] = "Không có quyền truy cập";
+}
+
+<div class="card status-card mx-auto text-center">
+    <div class="card-body p-4 p-md-5">
+        <p class="status-code mb-2">403</p>
+        <h1 class="h3 mb-3">@ViewData["Title"]</h1>
+        <p class="text-body-secondary mb-4">Bạn chưa có quyền xem trang này. Nếu cần truy cập, hãy liên hệ quản trị viên.</p>
+        <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Về trang chủ</a>
+    </div>
+</div>

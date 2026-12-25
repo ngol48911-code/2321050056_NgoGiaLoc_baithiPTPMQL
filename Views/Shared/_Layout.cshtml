@@ -1,49 +1,71 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+@{
+    var action = ViewContext.RouteData.Values["action"] as string;
+    var controller = ViewContext.RouteData.Values["controller"] as string;
+    var moduleId = ViewContext.RouteData.Values["id"] as string;
+    var isHome = controller == "Home" && action is ("Index" or "Overview");
+    var modules = new (string Controller, string Action, string? Id, string Label)[]
+    {
+        ("ExamResult", "Index", null, "Kết quả thi"),
+        ("ExamSession", "Index", null, "Đợt thi"),
+        ("Faculty", "Index", null, "Khoa"),
+        ("Home", "Module", "phan-quyen", "Phân quyền"),
+        ("Home", "Module", "nhap-excel", "Nhập Excel")
+    };
+}
+<!DOCTYPE html>
+<html lang="vi">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - _2321050056_NgoGiaLoc_baithiPTPMQL</title>
-    <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <title>@ViewData["Title"] · HUMG</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/_2321050056_NgoGiaLoc_baithiPTPMQL.styles.css" asp-append-version="true" />
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">_2321050056_NgoGiaLoc_baithiPTPMQL</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+<body class="d-flex flex-column min-vh-100">
+    <a class="visually-hidden-focusable skip-link" href="#main-content">Đến nội dung chính</a>
+    <header class="site-header">
+        <nav class="navbar navbar-expand-lg navbar-dark py-3" aria-label="Điều hướng chính">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center gap-3" asp-controller="Home" asp-action="Index">
+                    <span class="brand-mark">HUMG</span>
+                    <span class="brand-name">Chuẩn đầu ra tin học</span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-navigation"
+                        aria-controls="main-navigation" aria-expanded="false" aria-label="Mở hoặc đóng menu">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                <div class="collapse navbar-collapse" id="main-navigation">
+                    <ul class="navbar-nav ms-lg-auto gap-lg-1 pt-3 pt-lg-0">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link @(isHome ? "active" : null)" aria-current="@(isHome ? "page" : null)"
+                               asp-controller="Home" asp-action="Index">Trang chủ</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
+                        @foreach (var module in modules)
+                        {
+                            var isActive = controller == module.Controller && action == module.Action && moduleId == module.Id;
+                            <li class="nav-item">
+                                <a class="nav-link @(isActive ? "active" : null)" aria-current="@(isActive ? "page" : null)"
+                                   asp-controller="@module.Controller" asp-action="@module.Action" asp-route-id="@module.Id">@module.Label</a>
+                            </li>
+                        }
                     </ul>
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - _2321050056_NgoGiaLoc_baithiPTPMQL - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <main id="main-content" class="container flex-grow-1 py-4 py-lg-5">
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer border-top py-3">
+        <div class="container d-flex flex-wrap justify-content-between gap-2 small">
+            <span>Trường Đại học Mỏ – Địa chất</span>
+            <span>Hệ thống quản lý kết quả thi chuẩn đầu ra tin học</span>
         </div>
     </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/lib/jquery/dist/jquery.min.js" asp-append-version="true"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js" asp-append-version="true"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

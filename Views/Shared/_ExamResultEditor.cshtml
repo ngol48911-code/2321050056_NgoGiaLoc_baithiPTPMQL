@@ -1,0 +1,65 @@
+<div class="col-12" data-result-key hidden>
+    <label class="form-label" for="result-id">Mã kết quả</label>
+    <input class="form-control" id="result-id" type="text" readonly />
+</div>
+<div class="col-sm-4">
+    <label class="form-label" for="studentCode">Mã sinh viên</label>
+    <input class="form-control" id="studentCode" name="studentCode" required />
+    <div class="invalid-feedback">Vui lòng nhập mã sinh viên.</div>
+</div>
+<div class="col-sm-8">
+    <label class="form-label" for="fullName">Họ và tên</label>
+    <input class="form-control" id="fullName" name="fullName" maxlength="120" required />
+    <div class="invalid-feedback">Nhập họ và tên từ 1 đến 120 ký tự.</div>
+</div>
+<div class="col-sm-4">
+    <label class="form-label" for="enrollmentYear">Năm nhập học</label>
+    <input class="form-control" id="enrollmentYear" name="enrollmentYear" type="number" min="2000" max="2099" step="1" required />
+    <div class="invalid-feedback">Nhập năm từ 2000 đến 2099.</div>
+</div>
+<div class="col-sm-4">
+    <label class="form-label" for="trainingSystem">Hệ đào tạo</label>
+    <select class="form-select" id="trainingSystem" name="trainingSystem" required>
+        <option value="">Chọn hệ đào tạo</option>
+        <option value="21">21</option>
+        <option value="22">22</option>
+        <option value="23">23</option>
+    </select>
+    <div class="invalid-feedback">Vui lòng chọn hệ đào tạo.</div>
+</div>
+<div class="col-sm-4">
+    <label class="form-label" for="majorCode">Mã ngành</label>
+    <select class="form-select" id="majorCode" name="majorCode" required>
+        <option value="">Chọn mã ngành</option>
+        <option value="01">01</option>
+        <option value="02">02</option>
+        <option value="03">03</option>
+        <option value="04">04</option>
+        <option value="05">05</option>
+    </select>
+    <div class="invalid-feedback">Vui lòng chọn mã ngành.</div>
+</div>
+<div class="col-sm-6">
+    <label class="form-label" for="facultyId">Khoa</label>
+    <select class="form-select" id="facultyId" name="facultyId" data-lookup>
+        <option value="">Không chọn khoa</option>
+    </select>
+    <div class="invalid-feedback">Vui lòng chọn một khoa trong danh sách.</div>
+</div>
+<div class="col-sm-6">
+    <label class="form-label" for="sessionId">Đợt thi</label>
+    <select class="form-select" id="sessionId" name="sessionId" data-lookup required>
+        <option value="">Chọn đợt thi</option>
+    </select>
+    <div class="invalid-feedback">Vui lòng chọn đợt thi.</div>
+</div>
+<div class="col-sm-6">
+    <label class="form-label" for="theoryScore">Điểm lý thuyết</label>
+    <input class="form-control" id="theoryScore" name="theoryScore" type="number" min="0" max="10" step="any" required />
+    <div class="invalid-feedback">Nhập điểm lý thuyết từ 0 đến 10.</div>
+</div>
+<div class="col-sm-6">
+    <label class="form-label" for="practiceScore">Điểm thực hành</label>
+    <input class="form-control" id="practiceScore" name="practiceScore" type="number" min="0" max="10" step="any" required />
+    <div class="invalid-feedback">Nhập điểm thực hành từ 0 đến 10.</div>
+</div>

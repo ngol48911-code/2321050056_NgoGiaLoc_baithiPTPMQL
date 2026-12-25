@@ -1,0 +1,20 @@
+<div class="col-sm-4">
+    <label class="form-label" for="sessionId">Mã đợt thi</label>
+    <input class="form-control" id="sessionId" name="sessionId" data-create-key required />
+    <div class="invalid-feedback">Vui lòng nhập mã đợt thi.</div>
+</div>
+<div class="col-sm-8">
+    <label class="form-label" for="sessionName">Tên đợt thi</label>
+    <input class="form-control" id="sessionName" name="sessionName" required />
+    <div class="invalid-feedback">Vui lòng nhập tên đợt thi.</div>
+</div>
+<div class="col-sm-6">
+    <label class="form-label" for="examDate">Ngày thi</label>
+    <input class="form-control" id="examDate" name="examDate" type="date" min="0001-01-01" max="9999-12-31" required />
+    <div class="invalid-feedback">Vui lòng chọn ngày thi hợp lệ.</div>
+</div>
+<div class="col-sm-6">
+    <label class="form-label" for="passScore">Điểm đạt</label>
+    <input class="form-control" id="passScore" name="passScore" type="number" min="0" max="10" step="any" value="5" required />
+    <div class="invalid-feedback">Nhập điểm đạt từ 0 đến 10.</div>
+</div>

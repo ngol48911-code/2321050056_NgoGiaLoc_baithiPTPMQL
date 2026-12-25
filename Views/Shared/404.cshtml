@@ -1,0 +1,12 @@
+@{
+    ViewData["Title"] = "Không tìm thấy trang";
+}
+
+<div class="card status-card mx-auto text-center">
+    <div class="card-body p-4 p-md-5">
+        <p class="status-code mb-2">404</p>
+        <h1 class="h3 mb-3">@ViewData["Title"]</h1>
+        <p class="text-body-secondary mb-4">Trang bạn đang tìm có thể đã được chuyển hoặc địa chỉ đã thay đổi.</p>
+        <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Về trang chủ</a>
+    </div>
+</div>
